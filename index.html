@@ -126,7 +126,22 @@ button.btn.danger{background:var(--rood);color:#fff}
 .info{background:var(--beige);border-radius:18px;padding:14px 18px;margin:14px 0}
 .info p{margin:0 0 .9em}.info p:last-child{margin-bottom:0}
 .atoomv{display:block;width:100%;max-width:460px;height:auto;margin:6px auto 0;-webkit-mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent)}
+details.pdet>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+details.pdet>summary::-webkit-details-marker{display:none}
+details.pdet>summary h3{margin:0}
+details.pdet>summary::after{content:"Inklappen ▴";flex:none;font:700 10pt Calibri,Carlito,sans-serif;color:var(--accent)}
+details.pdet:not([open])>summary::after{content:"Lees meer ▾"}
+details.pdet[open]>summary{margin-bottom:.6em}
+.intro p{margin:0 0 .7em}.intro p:last-child{margin-bottom:0}
+.atoomwrap{position:relative;max-width:460px;margin:6px auto 0}
+.atoomwrap .atoomv{max-width:100%;margin:0}
+.bol{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:0;padding:0;margin:0;background:transparent;cursor:pointer;transition:box-shadow .15s,background .15s}
+.bol:hover,.bol:focus-visible{background:rgba(255,255,255,.12);box-shadow:0 0 0 4px rgba(243,243,243,.9),0 0 0 7px rgba(35,49,42,.25);outline:none}
 .doqv{display:block;width:100%;height:auto;margin-top:6px}
+.doqv .kw{cursor:pointer;outline:none}
+.doqv .kw rect{transition:opacity .15s}
+.doqv .kw:hover rect,.doqv .kw:focus-visible rect{opacity:.32}
+.doqv .kw:focus-visible rect{stroke:#ec9801;stroke-width:3}
 .info h3.pt{color:var(--groen)}
 .info ul.bl{margin:0 0 .9em;padding-left:1.3em}.info ul.bl li{margin:.1em 0}
 .pick{display:flex;flex-wrap:wrap;gap:4px}
@@ -134,6 +149,16 @@ button.btn.danger{background:var(--rood);color:#fff}
 .card.err{border-color:var(--rood)}
 .muted{opacity:.7}
 .saved{color:var(--groen);font-weight:700;margin:0 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.tile{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;row-gap:2px;width:100%;margin:0;cursor:pointer;text-align:left;font:inherit;color:var(--ink);padding:10px 14px;border-radius:18px;transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(35,49,42,.12)}
+.tile .ic{grid-row:span 2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13pt 'Roboto Slab',Georgia,serif;color:#fff}
+.tile .ic svg{width:16px;height:16px}
+.tile h2{margin:0;font-size:11pt;line-height:1.25}.tile p{margin:0;font-size:9.5pt;line-height:1.3;opacity:.75}
+details.pinfo{background:var(--beige);border-radius:18px;margin:10px 0;padding:0 18px}
+details.pinfo summary{cursor:pointer;padding:12px 0;font:700 12pt 'Roboto Slab',Georgia,serif;list-style-position:outside}
+details.pinfo[open]{padding-bottom:14px}
+details.pinfo p{margin:0 0 .9em}details.pinfo p:last-child{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -165,6 +190,11 @@ const BASE='https://script.google.com/macros/s/AKfycbyvxvo2DIyjA2-FxITZtKdvy59e7
 const FRAMEWORKS=[
  {id:'kwaliteitsatoom',naam:'Kwaliteitsatoom',url:BASE+'Kwaliteitsatoom',kleur:'#007a23',
   kort:'Reflecteer vanuit de categorieën en pijlers van ons gedeeld 1G1P referentiekader.',
+  /* intro: tekst bovenaan het keuzemenu van dit model (de startpagina toont 'kort'). Lege regel = nieuwe alinea. */
+  intro:`Reflecteer aan de hand van de pijlers van ons gedeeld 1G1P referentiekader. Met het kwaliteitsatoom willen we collega’s in de dagelijkse werking ondersteunen en inspiratie bieden om kwaliteit verder te laten groeien. Zo kan elk gesprek uitgroeien tot een kans om vertrouwen, veerkracht en verbinding te versterken en samen te bouwen aan een duurzame, gedragen aanpak.
+
+Klik op een bol van het model voor uitleg over die pijler en de bijhorende reflectievragen.`,
+  introVervangtHint:true,   /* de klik-uitleg staat al in de intro: dan niet nog eens boven de visual in het menu */
   /* Info per pijler. match = woorden waarmee de pijlernaam uit de API herkend wordt (hoofdletters en leestekens maken niet uit).
      Opmaak in tekst: **vet** en een lege regel voor een nieuwe alinea. */
   pijlerInfo:[
@@ -234,6 +264,20 @@ Het gezin kan na het traject met vertrouwen verder, samen met de mensen die om h
   info:'Het kwaliteitsatoom is een model dat kwaliteit van hulp- en dienstverlening in kaart brengt aan de hand van categorieën en pijlers, die samen het atoom vormen. Gebruik het om te onderzoeken waar je sterk in bent en waar je nog kan groeien. (Vervang deze tekst door de officiële toelichting.)'},
  {id:'kwadrantdoq',naam:'KwadrantDOQ',url:BASE+'KwadrantDOQ',kleur:'#2a7174',
   kort:'Reflecteer vanuit de kwadranten van het DOQ-model.',
+  keuze:'kwadrant',   /* woord op de keuzeknop: "Zelf een kwadrant kiezen" */
+  /* Kwadrant (Verleden/Toekomst) + categorie uit de API worden samengevoegd tot 4 vaste categorieën.
+     Links: "kwadrant|categorie" (hoofdletters/leestekens maken niet uit), rechts: de naam in de app. */
+  samenvoegen:{'verleden|positief':'Verleden positief','verleden|negatief':'Verleden negatief',
+   'toekomst|gewenst':'Toekomst positief','toekomst|positief':'Toekomst positief',
+   'toekomst|gevreesd':'Toekomst negatief','toekomst|negatief':'Toekomst negatief'},
+  /* Info per kwadrant: verschijnt als je op een kwadrant in de visual klikt (en bij de vragen van dat kwadrant).
+     Opmaak in tekst: **vet**, een lege regel voor een nieuwe alinea, "- " voor een opsomming. */
+  pijlerInfo:[
+   {match:['verledenpositief'],kleur:'#007a23',titel:'Verleden positief: positieve ervaringen',tekst:`(Vul hier de toelichting bij dit kwadrant in.)`},
+   {match:['verledennegatief'],kleur:'#33a6c0',titel:'Verleden negatief: negatieve ervaringen',tekst:`(Vul hier de toelichting bij dit kwadrant in.)`},
+   {match:['toekomstpositief'],kleur:'#2a7174',titel:'Toekomst positief: gewenste toekomst',tekst:`(Vul hier de toelichting bij dit kwadrant in.)`},
+   {match:['toekomstnegatief'],kleur:'#1d6f8a',titel:'Toekomst negatief: gevreesde toekomst',tekst:`(Vul hier de toelichting bij dit kwadrant in.)`}
+  ],
   info:'KwadrantDOQ is een model dat je handelen onderverdeelt in kwadranten, zodat je bewust kan kijken naar de verschillende dimensies van je werk. (Vervang deze tekst door de officiële toelichting.)'},
  {id:'tussentijds',naam:'Casusbesprekingen',kleur:'#a8412f',
   kort:'Inhoud van tussentijdse casusbesprekingen in team: begin-, midden- en eindbespreking',
@@ -307,12 +351,20 @@ function parse(json,fw){
 }
 /* ====== data: 1x ophalen, daarna op de achtergrond synchroniseren ====== */
 const DATA={},P={};let lastSync=0;
-(function(){FRAMEWORKS.forEach(fw=>{try{const c=JSON.parse(localStorage.getItem('reflectie_cache_'+fw.id));const ok=Array.isArray(c)?c.filter(x=>x&&x.id):[];if(ok.length)DATA[fw.id]=ok}catch(e){}})})();
+/* Voegt bovenste niveau + subcategorie samen tot één categorie (enkel bij kaders met 'samenvoegen') */
+function samenvoegen(fw,items){
+ const M=fw.samenvoegen;if(!M)return items;
+ const map={};Object.entries(M).forEach(([k,v])=>{const [a,b]=k.split('|');map[norm(a)+'|'+norm(b)]=v});
+ return items.map(i=>{if(!i.pil)return i;
+  const naam=map[norm(i.cat)+'|'+norm(i.pil)]||(i.cat+' '+String(i.pil).toLowerCase());
+  return{...i,cat:naam,pil:''}});
+}
+(function(){FRAMEWORKS.forEach(fw=>{try{const c=JSON.parse(localStorage.getItem('reflectie_cache_'+fw.id));const ok=Array.isArray(c)?c.filter(x=>x&&x.id):[];if(ok.length)DATA[fw.id]=samenvoegen(fw,ok)}catch(e){}})})();
 function syncOne(fw){
  if(P[fw.id])return P[fw.id];
  return P[fw.id]=(async()=>{try{
   const r=await fetch(fw.url);if(!r.ok)throw new Error('http');
-  const items=parse(await r.json(),fw);if(!items.length)throw new Error('leeg');
+  const items=samenvoegen(fw,parse(await r.json(),fw));if(!items.length)throw new Error('leeg');
   DATA[fw.id]=items;
   try{localStorage.setItem('reflectie_cache_'+fw.id,JSON.stringify(items))}catch(e){}
   if(S.fw===fw){S.items=items;if(S.cur)S.cur=items.find(i=>same(i,S.cur))||S.cur}
@@ -329,8 +381,9 @@ let S={fw:null,items:[],cur:null,filter:{cat:null,pil:null},showInfo:false};
 function setAccent(c){document.documentElement.style.setProperty('--accent',c||'#007a23')}
 /* ====== navigatie (browsergeschiedenis) ====== */
 let depth=0;
+const NO_DATA=['menu','info','visual']; /* schermen die geen vragen nodig hebben */
 const snap=()=>({fw:S.fw&&S.fw.id,view:S.view,cur:S.cur?S.items.findIndex(i=>same(i,S.cur)):-1,filter:S.filter,pickCat:S.pickCat||null,saved:!!S.saved,from:S.fromList||null});
-function nav(){S.editKey=S.delKey=null;depth++;history.pushState({...snap(),n:depth},'');render()}
+function nav(){S.editKey=S.delKey=null;S.pinfoDicht=true;depth++;history.pushState({...snap(),n:depth},'');render()}
 history.replaceState({view:'home',n:0},'');
 $('#backBtn').onclick=()=>{if(!S.fw&&S.view!=='answers'&&S.view!=='favs'){window.scrollTo({top:0,behavior:'smooth'});return}
  const t=$('#ans');if(t&&S.cur)setDraft(qid(S.cur),t.value);
@@ -342,10 +395,13 @@ window.addEventListener('popstate',async e=>{
  if(!st||!st.fw){S={fw:null,items:[],cur:null,filter:{cat:null,pil:null},showInfo:false};setAccent();render();return}
  const fw=FRAMEWORKS.find(f=>f.id===st.fw);
  if(fw.pagina){S.fw=fw;S.items=[];S.cur=null;S.fromList=null;setAccent(fw.kleur);S.view='page';render();return}
- if(S.fw!==fw||!S.items.length){S.fw=fw;setAccent(fw.kleur);S.view='loading';render();
+ if(S.fw!==fw){S.fw=fw;S.items=DATA[fw.id]||[]}
+ setAccent(fw.kleur);
+ if(!S.items.length&&!NO_DATA.includes(st.view)){S.view='loading';render();
   try{S.items=await getData(fw)}catch(x){S.view='error';render();return}}
- S.fw=fw;setAccent(fw.kleur);S.filter=st.filter;S.pickCat=st.pickCat;S.saved=st.saved;S.fromList=st.from||null;S.view=st.view;
- S.cur=S.items[st.cur]||pool()[0]||null;S.showInfo=false;render();
+ S.fw=fw;S.filter=st.filter||{cat:null,pil:null};S.pickCat=st.pickCat;S.saved=st.saved;S.fromList=st.from||null;S.view=st.view;
+ S.cur=S.items[st.cur]||pool()[0]||null;S.pinfoDicht=true;
+ S.showInfo=st.view==='list'&&S.filter&&pijlerInfoFor(S.filter.cat,S.filter.pil)?'p':false;render();
 });
 /* ====== schermen ====== */
 const badgeInfo=c=>`<svg class="badge" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="${c}" opacity=".15"/><path d="M14 32h36" stroke="${c}" stroke-width="3" stroke-linecap="round"/><g stroke="#f3f3f3" stroke-width="1.5"><circle cx="14" cy="32" r="6.5" fill="${c}"/><circle cx="32" cy="32" r="6.5" fill="${c}"/><circle cx="50" cy="32" r="6.5" fill="${c}"/></g></svg>`;
@@ -370,16 +426,62 @@ function render(){
  }
  if(S.view==='loading'){app.innerHTML=`<div class="card"><h2>Vragen laden…</h2></div>`;return}
  if(S.view==='error'){app.innerHTML=`<div class="card err"><h2>Kon de vragen niet laden</h2><p>Controleer je internetverbinding of de API-link.</p><button class="btn" id="retry">Opnieuw proberen</button></div>`;$('#retry').onclick=()=>start(S.fw);return}
+ if(S.view==='menu')return renderMenu();
+ if(S.view==='info')return renderModelInfo();
+ if(S.view==='visual')return renderVisual();
  if(S.view==='question')return renderQuestion();
  if(S.view==='after')return renderAfter();
  if(S.view==='choose')return renderChoose();
  if(S.view==='list')return renderList();
  if(S.view==='page')return renderPage();
 }
-async function start(fw){
+/* Klik op een model: eerst het keuzemenu tonen; de vragen laden ondertussen op de achtergrond */
+function start(fw){
  if(fw.pagina){S.fromList=null;S.fw=fw;S.items=[];S.cur=null;S.filter={cat:null,pil:null};setAccent(fw.kleur);S.view='page';nav();return}
- S.fromList=null;S.fw=fw;setAccent(fw.kleur);if(!DATA[fw.id]){S.view='loading';render()}
- try{S.items=await getData(fw);S.filter={cat:null,pil:null};randomQ()}catch(e){S.view='error';render()}
+ S.fromList=null;S.fw=fw;S.items=DATA[fw.id]||[];S.cur=null;S.filter={cat:null,pil:null};S.showInfo=false;S.msg=null;S.saved=false;
+ setAccent(fw.kleur);S.view='menu';nav();
+ if(!S.items.length)getData(fw).then(it=>{if(S.fw===fw&&!S.items.length)S.items=it}).catch(()=>{});
+}
+/* Zorgt dat de vragen er zijn vóór je naar een vraag of de pijlerkeuze gaat */
+async function ensureData(){
+ if(S.items.length)return true;
+ if(DATA[S.fw.id]){S.items=DATA[S.fw.id];return true}
+ S.view='loading';render();
+ try{S.items=await getData(S.fw);return true}catch(e){S.view='error';render();return false}
+}
+const GO={
+ info:()=>{S.view='info';nav()},
+ visual:()=>{S.view='visual';nav()},
+ rnd:async()=>{if(await ensureData()){S.filter={cat:null,pil:null};S.fromList=null;randomQ()}},
+ chs:async()=>{if(await ensureData()){S.view='choose';S.pickCat=null;nav()}}
+};
+function wireGo(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=GO[b.dataset.go])}
+const hasVisual=fw=>fw.id==='kwaliteitsatoom'||fw.id==='kwadrantdoq';
+const visualHtml=(fw,geenHint)=>fw.id==='kwaliteitsatoom'?atoomVisual(geenHint):fw.id==='kwadrantdoq'?DOQ_VISUAL:'<div class="info">Er is nog geen visual voor dit model.</div>';
+const tile=(go,ic,kleur,titel,tekst)=>`<button class="card tile" data-go="${go}"><span class="ic" style="background:${kleur}">${ic}</span><h2>${esc(titel)}</h2><p>${esc(tekst)}</p></button>`;
+function renderMenu(){
+ const f=S.fw;
+ $('#app').innerHTML=`<div class="card big"><div class="intro" style="max-width:90%">${f.intro?rich(f.intro):`<p>${esc(f.kort)}</p>`}</div></div>
+ <div class="tiles">
+  ${tile('rnd','🎲','#ec9801','Een random vraag','Krijg een vraag uit een '+(keuzeWoord()==='kwadrant'?'willekeurig kwadrant':'willekeurige pijler')+'.')}
+  ${tile('chs','☰','#2a7174','Zelf een '+keuzeWoord()+' kiezen','Bekijk alle vragen per '+keuzeWoord()+' en kies er één.')}
+ </div>
+ ${hasVisual(f)?`<div class="card" style="margin-top:18px;padding:10px 24px">${visualHtml(f,!!(f.intro&&f.introVervangtHint))}</div>`:''}`;
+ wireGo();
+}
+/* Knoppen onderaan het infoscherm (de visual staat nu onder het keuzemenu) */
+const verder=skip=>`<h3 style="margin-top:18px">Verder naar</h3>${[['info','ⓘ Informatie','btn alt'],['rnd','🎲 Random vraag','btn geel'],['chs','Zelf een '+keuzeWoord()+' kiezen','btn']]
+ .filter(a=>a[0]!==skip).map(a=>`<button class="${a[2]}" data-go="${a[0]}">${a[1]}</button>`).join('')}`;
+function renderModelInfo(){
+ const f=S.fw,P=f.pijlerInfo||[];
+ $('#app').innerHTML=`<div class="card big"><h2>Over ${esc(f.naam)}</h2><div class="info">${rich(f.info)}</div>
+  ${P.length?`<h3 style="margin-top:16px">De ${keuzeWoord()==='kwadrant'?'kwadranten':'pijlers'}</h3>${P.map(p=>`<details class="pinfo"><summary style="color:${p.kleur||'var(--ink)'}">${esc(p.titel)}</summary>${rich(p.tekst)}</details>`).join('')}`:''}
+  ${verder('info')}</div>`;
+ wireGo();
+}
+function renderVisual(){
+ $('#app').innerHTML=`<div class="card big"><h2>Visual: ${esc(S.fw.naam)}</h2>${visualHtml(S.fw)}${verder('visual')}</div>`;
+ wireGo();
 }
 const HKEY='reflectie_verborgen';
 const loadH=()=>{try{return JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){return[]}};
@@ -399,29 +501,53 @@ function pijlerInfoFor(...names){const L=S.fw.pijlerInfo||[];
 const GROEI_TEKST='Hier vind je suggesties van vragen terug, bedoeld om je als hulpverlener te inspireren of te prikkelen. Geef gerust je eigen twist aan de vraagstellingen, aangepast aan de situatie of de persoon die voor je zit.';
 const isGroei=(cat,pil)=>S.fw.id==='kwaliteitsatoom'&&(norm(cat||'')==='groeivragen'||norm(pil||'')==='groeivragen');
 /* Info-knoppen bij een vraag of overzicht: pijler en/of groeivragen; anders de modeltekst */
-const DOQ_VISUAL=`<div class="info"><h3>Visual</h3><svg class="doqv" viewBox="0 0 640 420" role="img" aria-label="Kwadrantmodel: horizontaal verleden en toekomst, verticaal positief en negatief. Linksboven positieve ervaringen, rechtsboven gewenste toekomst, linksonder negatieve ervaringen, rechtsonder gevreesde toekomst."><g font-family="'Roboto Slab',Georgia,serif" font-weight="700" text-anchor="middle">
-<rect x="104" y="56" width="208" height="140" rx="22" fill="#007a23" opacity=".13"/><rect x="328" y="56" width="208" height="140" rx="22" fill="#007a23" opacity=".13"/>
-<rect x="104" y="224" width="208" height="140" rx="22" fill="#33a6c0" opacity=".16"/><rect x="328" y="224" width="208" height="140" rx="22" fill="#33a6c0" opacity=".16"/>
+const DOQ_VISUAL=`<div class="info"><p class="muted" style="margin:0 0 6px;text-align:center;font-size:10pt">Klik op een kwadrant voor uitleg en de vragen.</p><svg class="doqv" viewBox="0 0 640 420" role="img" aria-label="Kwadrantmodel: horizontaal verleden en toekomst, verticaal positief en negatief. Linksboven positieve ervaringen, rechtsboven gewenste toekomst, linksonder negatieve ervaringen, rechtsonder gevreesde toekomst."><g font-family="'Roboto Slab',Georgia,serif" font-weight="700" text-anchor="middle">
 <path d="M320 52V368M120 210H520" stroke="#2a7174" stroke-width="3" stroke-linecap="round" fill="none"/>
 <circle cx="320" cy="210" r="7" fill="#ec9801" stroke="#f3f3f3" stroke-width="2"/>
 <circle cx="320" cy="26" r="20" fill="#007a23"/><path d="M320 17v18M311 26h18" stroke="#f3f3f3" stroke-width="4.5" stroke-linecap="round"/>
 <circle cx="320" cy="394" r="20" fill="#33a6c0"/><path d="M311 394h18" stroke="#f3f3f3" stroke-width="4.5" stroke-linecap="round"/>
 <text x="0" y="218" font-size="22" fill="#2a7174" text-anchor="start">Verleden</text><text x="640" y="218" font-size="22" fill="#2a7174" text-anchor="end">Toekomst</text>
-<text x="208" y="125" font-size="21" fill="#007a23">Positieve</text><text x="208" y="152" font-size="21" fill="#007a23">ervaringen</text>
-<text x="432" y="125" font-size="21" fill="#007a23">Gewenste</text><text x="432" y="152" font-size="21" fill="#007a23">toekomst</text>
-<text x="208" y="293" font-size="21" fill="#1d7a93">Negatieve</text><text x="208" y="320" font-size="21" fill="#1d7a93">ervaringen</text>
-<text x="432" y="293" font-size="21" fill="#1d7a93">Gevreesde</text><text x="432" y="320" font-size="21" fill="#1d7a93">toekomst</text></g></svg></div>`;
-const atoomVisual=()=>`<div class="info" style="background:#eae8d8"><h3>Visual</h3><img class="atoomv" src="${$('#atoomImg').src}" alt="Kern•m•app: het kwaliteitsatoom"></div>`;
+<g class="kw" data-kw="Verleden positief" role="button" tabindex="0" aria-label="Verleden positief: info en vragen"><rect x="104" y="56" width="208" height="140" rx="22" fill="#007a23" opacity=".13"/><text x="208" y="125" font-size="21" fill="#007a23">Positieve</text><text x="208" y="152" font-size="21" fill="#007a23">ervaringen</text></g>
+<g class="kw" data-kw="Toekomst positief" role="button" tabindex="0" aria-label="Toekomst positief: info en vragen"><rect x="328" y="56" width="208" height="140" rx="22" fill="#007a23" opacity=".13"/><text x="432" y="125" font-size="21" fill="#007a23">Gewenste</text><text x="432" y="152" font-size="21" fill="#007a23">toekomst</text></g>
+<g class="kw" data-kw="Verleden negatief" role="button" tabindex="0" aria-label="Verleden negatief: info en vragen"><rect x="104" y="224" width="208" height="140" rx="22" fill="#33a6c0" opacity=".16"/><text x="208" y="293" font-size="21" fill="#1d7a93">Negatieve</text><text x="208" y="320" font-size="21" fill="#1d7a93">ervaringen</text></g>
+<g class="kw" data-kw="Toekomst negatief" role="button" tabindex="0" aria-label="Toekomst negatief: info en vragen"><rect x="328" y="224" width="208" height="140" rx="22" fill="#33a6c0" opacity=".16"/><text x="432" y="293" font-size="21" fill="#1d7a93">Gevreesde</text><text x="432" y="320" font-size="21" fill="#1d7a93">toekomst</text></g></g></svg>
+</div>`;
+/* Klik (of Enter/spatie) op een kwadrant in de visual: open de lijst met info + vragen van dat kwadrant */
+async function openKwadrant(cat){
+ if(!S.fw||!(await ensureData()))return;
+ openList(cat,null);window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('[data-kw]');if(k)openKwadrant(k.dataset.kw)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const k=e.target.closest&&e.target.closest('[data-kw]');if(k){e.preventDefault();openKwadrant(k.dataset.kw)}});
+/* Klikbare bollen op de atoom-afbeelding: x/y = middelpunt en r = straal, in % van de breedte/hoogte van de afbeelding.
+   match = woord uit de pijlernaam (zoals bij pijlerInfo). */
+const ATOOM_BOLLEN=[
+ {match:'krachtgericht',x:46.8,y:53.4,r:11.8},
+ {match:'regie',x:61.4,y:27.8,r:11.4},
+ {match:'flexibele',x:16.6,y:36.4,r:12.8},
+ {match:'verbinden',x:74.9,y:64.6,r:11.6},
+ {match:'continu',x:23.5,y:79.5,r:12.2}];
+const atoomVisual=geenHint=>`<div class="info" style="background:#eae8d8">${geenHint?'':'<p class="muted" style="margin:0 0 6px;text-align:center;font-size:10pt">Klik op een bol voor uitleg over die pijler en de vragen.</p>'}<div class="atoomwrap"><img class="atoomv" src="${$('#atoomImg').src}" alt="Kern•m•app: het kwaliteitsatoom">${ATOOM_BOLLEN.map(b=>{const pi=((FRAMEWORKS.find(f=>f.id==='kwaliteitsatoom')||{}).pijlerInfo||[]).find(p=>p.match.some(m=>norm(m).includes(norm(b.match))));
+  return `<button class="bol" data-bol="${esc(b.match)}" style="left:${b.x}%;top:${b.y}%;width:${b.r*2}%" aria-label="${esc(pi?pi.titel:b.match)}: info en vragen" title="${esc(pi?pi.titel:b.match)}"></button>`}).join('')}</div></div>`;
+/* Klik op een bol: open de lijst van die pijler, met de pijlerinfo (ingeklapt) bovenaan */
+async function openBol(match){
+ if(!S.fw||!(await ensureData()))return;
+ const cat=[...new Set(S.items.map(i=>i.cat))].find(c=>norm(c).includes(norm(match)));
+ if(!cat){S.view='info';nav();return}   /* geen vragen gevonden: toon dan de modelinfo */
+ openList(cat,null);window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bol]');if(b)openBol(b.dataset.bol)});
 const ICON_VISUAL='<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" style="vertical-align:-2px"><g fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5" opacity=".55"/><rect x="1" y="9" width="6" height="6" rx="1.5" opacity=".55"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></g></svg>';
 function infoItems(cat,pil){const it=[];const pi=pijlerInfoFor(cat,pil);
- if(pi)it.push({key:'p',label:'Info over deze pijler',html:`<div class="info"><h3 class="pt"${pi.kleur?` style="color:${pi.kleur}"`:''}>${esc(pi.titel)}</h3>${rich(pi.tekst)}</div>`});
+ if(pi)it.push({key:'p',label:'Info over dit '+keuzeWoord(),html:`<details class="info pdet"${S.pinfoDicht?'':' open'}><summary><h3 class="pt"${pi.kleur?` style="color:${pi.kleur}"`:''}>${esc(pi.titel)}</h3></summary>${rich(pi.tekst)}</details>`});
  if(isGroei(cat,pil))it.push({key:'g',label:'Info over groeivragen',html:`<div class="info"><h3 class="pt" style="color:${CAT_KLEUR.groeivragen}">Groeivragen</h3>${rich(GROEI_TEKST)}</div>`});
  if(!it.length)it.push({key:'m',label:'Meer over '+S.fw.naam,html:`<div class="info"><h3>${esc(S.fw.naam)}</h3>${esc(S.fw.info)}</div>`});
  if(S.fw&&S.fw.id==='kwaliteitsatoom')it.push({key:'v',label:'Visual',icon:ICON_VISUAL,get html(){return atoomVisual()}});
  if(S.fw&&S.fw.id==='kwadrantdoq')it.push({key:'v',label:'Visual',icon:ICON_VISUAL,html:DOQ_VISUAL});
  return it}
-function infoBlock(cat,pil,idPrefix){const it=infoItems(cat,pil);
- return it.map(i=>`<button class="btn geel" data-info="${i.key}">${i.icon||'ⓘ'} ${esc(i.label)}</button>`).join('')+(it.find(i=>i.key===S.showInfo)||{html:''}).html}
+/* De pijler-/kwadrantinfo staat altijd als uitvouwbaar blok bovenaan (zonder aparte knop); de andere info (groeivragen, visual…) via knoppen */
+function infoBlock(cat,pil,idPrefix){const all=infoItems(cat,pil),p=all.find(i=>i.key==='p'),it=all.filter(i=>i.key!=='p');
+ return (p?p.html:'')+it.map(i=>`<button class="btn geel" data-info="${i.key}">${i.icon||'ⓘ'} ${esc(i.label)}</button>`).join('')+(it.find(i=>i.key===S.showInfo)||{html:''}).html}
 function wireInfo(after){document.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>{const t=document.getElementById('ans');const v=t?t.value:null;S.showInfo=S.showInfo===b.dataset.info?false:b.dataset.info;after();if(v!==null&&document.getElementById('ans'))document.getElementById('ans').value=v})}
 function randomQ(){
  const p=pool();
@@ -431,7 +557,10 @@ function randomQ(){
  S.cur=c;S.showInfo=false;S.view='question';nav();
 }
 /* Eigen kleur voor de categorie 'Groeivragen': pruim, een kleur uit dezelfde retro-familie die niet gebruikt wordt door de vijf pijlers. */
-const CAT_KLEUR={groeivragen:'#8a4f7d'};
+const CAT_KLEUR={groeivragen:'#8a4f7d',
+ /* KwadrantDOQ: positief in groentinten, negatief in blauwtinten (zoals in de visual) */
+ verledenpositief:'#007a23',toekomstpositief:'#2a7174',verledennegatief:'#33a6c0',toekomstnegatief:'#1d6f8a'};
+const keuzeWoord=()=>(S.fw&&S.fw.keuze)||'pijler';
 const specialColor=n=>n?CAT_KLEUR[norm(n)]||null:null;
 function catColor(cat){
  const sp=specialColor(cat);if(sp)return sp;
@@ -502,10 +631,13 @@ function renderPage(){
  ${pg.secties.map(c=>`<div class="card pg"><h3>${esc(c.titel)}</h3><div class="wh"><span class="chip" style="background:${S.fw.kleur}">${esc(c.wanneer)}</span>${c.noot?`<em class="noot">${esc(c.noot)}</em>`:''}</div>
   <ul class="dots">${c.items.map(i=>`<li>${kw(i)}</li>`).join('')}</ul></div>`).join('')}`;
 }
-function openList(cat,pil){S.filter={cat,pil:pil||null};S.fromList={cat,pil:pil||null};S.showHidden=false;S.showInfo=false;S.view='list';nav()}
+/* Bij het overzicht van een pijler/kwadrant staat de info standaard ingeklapt (uitvouwbaar via "Lees meer") */
+function openList(cat,pil){S.filter={cat,pil:pil||null};S.fromList={cat,pil:pil||null};S.showHidden=false;S.pinfoDicht=true;S.showInfo=pijlerInfoFor(cat,pil)?'p':false;S.view='list';nav()}
+/* onthoud of de info ingeklapt is, zodat ze dicht blijft als het scherm opnieuw getekend wordt */
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('pdet'))S.pinfoDicht=!e.target.open},true);
 function renderChoose(){
  const cats=[...new Set(S.items.map(i=>i.cat))];
- $('#app').innerHTML=`<div class="card big"><h2>Kies een pijler</h2><p class="muted">Je ziet daarna alle vragen van je keuze.</p><div class="pick">${cats.map(c=>`<button class="btn" style="background:${catColor(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>`;
+ $('#app').innerHTML=`<div class="card big"><h2>Kies een ${keuzeWoord()}</h2><p class="muted">Je ziet daarna alle vragen van je keuze.</p><div class="pick">${cats.map(c=>`<button class="btn" style="background:${catColor(c)}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>`;
  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>openList(b.dataset.c,null));
 }
 function renderList(){
@@ -519,7 +651,7 @@ function renderList(){
   <h2>${vis} ${vis===1?'vraag':'vragen'}</h2>
   ${infoBlock(f.cat,f.pil)}
   ${vis?`<button class="btn" id="lr">🎲 Random vraag hieruit</button>`:''}
-  ${subs.length?`<h3 style="margin-top:14px">Verfijn per categorie</h3><div class="pick">${subs.map(p=>`<button class="btn" style="background:${specialColor(p)||catColor(f.cat)}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:''}
+  ${subs.length?`<h3 style="margin-top:14px">Bekijk de vragen per categorie</h3><div class="pick">${subs.map(p=>`<button class="btn" style="background:${specialColor(p)||catColor(f.cat)}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>`:''}
  </div>
  <div>${items.map((i,n)=>isHidden(i)
   ?`<div class="qitem off">${esc(i.q)}<small>🚫 Verborgen</small><button class="more" data-r="${n}">Terugzetten</button></div>`
