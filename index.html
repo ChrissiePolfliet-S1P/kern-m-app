@@ -135,6 +135,8 @@ details.pdet[open]>summary{margin-bottom:.6em}
 .intro p{margin:0 0 .7em}.intro p:last-child{margin-bottom:0}
 .atoomwrap{position:relative;max-width:460px;margin:6px auto 0}
 .atoomwrap .atoomv{max-width:100%;margin:0}
+/* Kleine schermen: minder witruimte rond het atoom, zodat de bollen groter (en leesbaarder) worden */
+@media(max-width:480px){.info.atoominfo{padding:10px 2px;margin-left:-18px;margin-right:-18px}.card.viskaart{padding:10px 18px!important}}
 .bol{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:0;padding:0;margin:0;background:transparent;cursor:pointer;transition:box-shadow .15s,background .15s}
 .bol:hover,.bol:focus-visible{background:rgba(255,255,255,.12);box-shadow:0 0 0 4px rgba(243,243,243,.9),0 0 0 7px rgba(35,49,42,.25);outline:none}
 .doqv{display:block;width:100%;height:auto;margin-top:6px}
@@ -476,7 +478,7 @@ function renderMenu(){
   ${tile('rnd','🎲','#ec9801','Een random vraag','Krijg een vraag uit een '+(keuzeWoord()==='kwadrant'?'willekeurig kwadrant':'willekeurige '+keuzeWoord())+'.')}
   ${tile('chs','☰','#2a7174','Zelf een '+keuzeWoord()+' kiezen','Bekijk alle vragen per '+keuzeWoord()+' en kies er één.')}
  </div>
- ${hasVisual(f)?`<div class="card" style="margin-top:18px;padding:10px 24px">${visualHtml(f,!!(f.intro&&f.introVervangtHint))}</div>`:''}`;
+ ${hasVisual(f)?`<div class="card viskaart" style="margin-top:18px;padding:10px 24px">${visualHtml(f,!!(f.intro&&f.introVervangtHint))}</div>`:''}`;
  wireGo();
 }
 /* Knoppen onderaan het infoscherm (de visual staat nu onder het keuzemenu) */
@@ -534,7 +536,7 @@ const ATOOM_BOLLEN=[
  {match:'flexibele',x:16.6,y:36.4,r:12.8},
  {match:'verbinden',x:74.9,y:64.6,r:11.6},
  {match:'continu',x:23.5,y:79.5,r:12.2}];
-const atoomVisual=geenHint=>`<div class="info" style="background:#eae8d8">${geenHint?'':'<p class="muted" style="margin:0 0 6px;text-align:center;font-size:10pt">Klik op een bol voor uitleg over die pijler en de vragen.</p>'}<div class="atoomwrap"><img class="atoomv" src="${$('#atoomImg').src}" alt="Kern•m•app: het kwaliteitsatoom">${ATOOM_BOLLEN.map(b=>{const pi=((FRAMEWORKS.find(f=>f.id==='kwaliteitsatoom')||{}).pijlerInfo||[]).find(p=>p.match.some(m=>norm(m).includes(norm(b.match))));
+const atoomVisual=geenHint=>`<div class="info atoominfo" style="background:#eae8d8">${geenHint?'':'<p class="muted" style="margin:0 0 6px;text-align:center;font-size:10pt">Klik op een bol voor uitleg over die pijler en de vragen.</p>'}<div class="atoomwrap"><img class="atoomv" src="${$('#atoomImg').src}" alt="Kern•m•app: het kwaliteitsatoom">${ATOOM_BOLLEN.map(b=>{const pi=((FRAMEWORKS.find(f=>f.id==='kwaliteitsatoom')||{}).pijlerInfo||[]).find(p=>p.match.some(m=>norm(m).includes(norm(b.match))));
   return `<button class="bol" data-bol="${esc(b.match)}" style="left:${b.x}%;top:${b.y}%;width:${b.r*2}%" aria-label="${esc(pi?pi.titel:b.match)}: info en vragen" title="${esc(pi?pi.titel:b.match)}"></button>`}).join('')}</div></div>`;
 /* Klik op een bol: open de lijst van die pijler, met de pijlerinfo (ingeklapt) bovenaan */
 async function openBol(match){
