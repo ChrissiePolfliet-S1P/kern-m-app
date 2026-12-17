@@ -135,8 +135,8 @@ details.pdet[open]>summary{margin-bottom:.6em}
 .intro p{margin:0 0 .7em}.intro p:last-child{margin-bottom:0}
 .atoomwrap{position:relative;max-width:460px;margin:6px auto 0}
 .atoomwrap .atoomv{max-width:100%;margin:0}
-/* Kleine schermen: minder witruimte rond het atoom, zodat de bollen groter (en leesbaarder) worden */
-@media(max-width:480px){.info.atoominfo{padding:10px 2px;margin-left:-18px;margin-right:-18px}.card.viskaart{padding:10px 18px!important}}
+/* Kleine schermen: minder witruimte rond het atoom en de DOQ-kwadranten, zodat ze groter (en leesbaarder) worden */
+@media(max-width:480px){.info.atoominfo,.info.doqinfo{padding:10px 2px;margin-left:-18px;margin-right:-18px}.card.viskaart{padding:10px 18px!important}.info.doqinfo{padding:10px 8px}}
 .bol{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:0;padding:0;margin:0;background:transparent;cursor:pointer;transition:box-shadow .15s,background .15s}
 .bol:hover,.bol:focus-visible{background:rgba(255,255,255,.12);box-shadow:0 0 0 4px rgba(243,243,243,.9),0 0 0 7px rgba(35,49,42,.25);outline:none}
 .doqv{display:block;width:100%;height:auto;margin-top:6px}
@@ -191,7 +191,7 @@ details.pinfo p{margin:0 0 .9em}details.pinfo p:last-child{margin-bottom:0}
 const BASE='https://script.google.com/macros/s/AKfycbyvxvo2DIyjA2-FxITZtKdvy59e75ynRzoqtTbaVJsNi57y_jUGoFryFKwXrJ5H3SLCTQ/exec?tab=';
 const FRAMEWORKS=[
  {id:'kwaliteitsatoom',naam:'Kwaliteitsatoom',url:BASE+'Kwaliteitsatoom',kleur:'#007a23',
-  kort:'Reflecteer vanuit de categorieën en pijlers van ons gedeeld 1G1P referentiekader.',
+  kort:'Reflecteer vanuit de pijlers van het kwaliteitsweb',
   /* intro: tekst bovenaan het keuzemenu van dit model (de startpagina toont 'kort'). Lege regel = nieuwe alinea. */
   intro:`Reflecteer aan de hand van de pijlers van ons gedeeld 1G1P referentiekader. Met het kwaliteitsatoom willen we collega’s in de dagelijkse werking ondersteunen en inspiratie bieden om kwaliteit verder te laten groeien. Zo kan elk gesprek uitgroeien tot een kans om vertrouwen, veerkracht en verbinding te versterken en samen te bouwen aan een duurzame, gedragen aanpak.
 
@@ -266,6 +266,8 @@ Het gezin kan na het traject met vertrouwen verder, samen met de mensen die om h
   info:'Het kwaliteitsatoom is een model dat kwaliteit van hulp- en dienstverlening in kaart brengt aan de hand van categorieën en pijlers, die samen het atoom vormen. Gebruik het om te onderzoeken waar je sterk in bent en waar je nog kan groeien. (Vervang deze tekst door de officiële toelichting.)'},
  {id:'kwadrantdoq',naam:'KwadrantDOQ',url:BASE+'KwadrantDOQ',kleur:'#2a7174',
   kort:'Reflecteer vanuit de kwadranten van het DOQ-model.',
+  /* intro: tekst bovenaan het keuzemenu van dit model (de startpagina toont 'kort'). Lege regel = nieuwe alinea. */
+  intro:`Reflecteer vanuit de kwadranten van het DOQ-model. Dit kader helpt begeleiders en teams om tijdens gesprekken of zelfreflectie bewust te schakelen van een probleemgerichte focus (onderste kwadranten) naar een oplossingsgerichte focus (bovenste kwadranten).`,
   keuze:'kwadrant',   /* woord op de keuzeknop: "Zelf een kwadrant kiezen" */
   /* Kwadrant (Verleden/Toekomst) + categorie uit de API worden samengevoegd tot 4 vaste categorieën.
      Links: "kwadrant|categorie" (hoofdletters/leestekens maken niet uit), rechts: de naam in de app. */
@@ -285,12 +287,12 @@ Het gezin kan na het traject met vertrouwen verder, samen met de mensen die om h
   ],
   info:'KwadrantDOQ is een model dat je handelen onderverdeelt in kwadranten, zodat je bewust kan kijken naar de verschillende dimensies van je werk. (Vervang deze tekst door de officiële toelichting.)'},
  {id:'persoonlijkegroei',naam:'Persoonlijke groei',url:BASE+'Groeivragen',kleur:'#8a4f7d',
-  kort:'Reflecteer over jezelf als hulpverlener: je innerlijke wereld, je ontwikkeling, je waarden en jezelf als werkinstrument en collega.',
+  kort:'Reflecteer over jezelf als hulpverlener',
   keuze:'categorie',  /* woord op de keuzeknop: "Zelf een categorie kiezen" */
   enkelCategorie:true, /* de kolom 'pijler' (altijd "Groeivragen") wordt genegeerd: enkel de categorie telt */
   info:'Hier vind je suggesties van vragen terug, bedoeld om je als hulpverlener te inspireren of te prikkelen. Geef gerust je eigen twist aan de vraagstellingen, aangepast aan de situatie of de persoon die voor je zit.'},
  {id:'tussentijds',naam:'Casusbesprekingen',kleur:'#a8412f',
-  kort:'Inhoud van tussentijdse casusbesprekingen in team: begin-, midden- en eindbespreking',
+  kort:'Inhoud van tussentijdse besprekingen in team',
   pagina:{titel:'Tussentijdse casebesprekingen in team',secties:[
    {titel:'Beginbespreking',wanneer:'rond week 4',noot:'op eigen initiatief',items:[
     "[[Contact maken]]: kan je een werkbare samenwerkingsrelatie aangaan? Zie document 'doelen eerste gesprek'.",
@@ -430,7 +432,7 @@ function render(){
  const app=$('#app');$('#orgLogo').style.display=S.fw?'none':'';
  $('#kop').textContent=S.fw?S.fw.naam:'Kern•m•app';
  if(!S.fw){
-  app.innerHTML=`<div class="card big"><h2>Welkom!</h2><p style="margin-bottom:0">Je kiest een kader en vindt er informatie, reflectievragen, ... Je antwoorden worden enkel op je eigen toestel opgeslagen.</p></div>
+  app.innerHTML=`<div class="card big"><h2>Welkom!</h2><p style="margin-bottom:0">Kies een kader om informatie, reflectievragen, ... te zien. Antwoorden worden enkel op je eigen toestel opgeslagen.</p></div>
   <div class="stack">${FRAMEWORKS.map(f=>`<button class="card fw" data-id="${f.id}">${f.pagina?badgeInfo(f.kleur):badge(f.kleur)}<span class="txt"><h2 style="color:${f.kleur}">${esc(f.naam)}</h2><p>${esc(f.kort)}</p></span></button>`).join('')}</div>`;
   app.querySelectorAll('.fw').forEach(b=>b.onclick=()=>start(FRAMEWORKS.find(f=>f.id===b.dataset.id)));
   showInstall();
@@ -510,7 +512,7 @@ function rich(t){const f=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
   return '<p>'+L.map(f).join('<br>')+'</p>'}).join('')}
 function pijlerInfoFor(...names){const L=S.fw.pijlerInfo||[];
  for(const n of names){if(!n)continue;const k=norm(n);const hit=L.find(x=>x.match.some(m=>k.includes(norm(m))));if(hit)return hit}return null}
-const DOQ_VISUAL=`<div class="info"><p class="muted" style="margin:0 0 6px;text-align:center;font-size:10pt">Klik op een kwadrant voor uitleg en de vragen.</p><svg class="doqv" viewBox="0 0 640 420" role="img" aria-label="Kwadrantmodel: horizontaal verleden en toekomst, verticaal positief en negatief. Linksboven positieve ervaringen, rechtsboven gewenste toekomst, linksonder negatieve ervaringen, rechtsonder gevreesde toekomst."><g font-family="'Roboto Slab',Georgia,serif" font-weight="700" text-anchor="middle">
+const DOQ_VISUAL=`<div class="info doqinfo"><p class="muted" style="margin:0 0 6px;text-align:center;font-size:10pt">Klik op een kwadrant voor uitleg en de vragen.</p><svg class="doqv" viewBox="0 0 640 420" role="img" aria-label="Kwadrantmodel: horizontaal verleden en toekomst, verticaal positief en negatief. Linksboven positieve ervaringen, rechtsboven gewenste toekomst, linksonder negatieve ervaringen, rechtsonder gevreesde toekomst."><g font-family="'Roboto Slab',Georgia,serif" font-weight="700" text-anchor="middle">
 <path d="M320 52V368M120 210H520" stroke="#2a7174" stroke-width="3" stroke-linecap="round" fill="none"/>
 <circle cx="320" cy="210" r="7" fill="#ec9801" stroke="#f3f3f3" stroke-width="2"/>
 <circle cx="320" cy="26" r="20" fill="#007a23"/><path d="M320 17v18M311 26h18" stroke="#f3f3f3" stroke-width="4.5" stroke-linecap="round"/>
